@@ -35,7 +35,7 @@ for (const [id, make] of Object.entries(fixed(set))) {
   s.solutions.forEach((q) => { const b = bounds(q.target), B = { x0: b.x0 - 0.3, x1: b.x1 + 0.3, y0: b.y0 - 0.3, y1: b.y1 + 0.3 }, res = 120 / (b.y1 - b.y0); const v = iou(fillRegions(bitmap(B, res), q.target), fillShadow(bitmap(B, res), solid, q.light, q.rec)); worst = Math.min(worst, v); if (v < 0.95) throw new Error(`${id} (${q.label}) only scores ${v.toFixed(3)}`); });
   writeFileSync(resolve(out, `${id}.bin`), d); bytes += d.length; gz += gzipSync(d).length; shards += s.sets.reduce((n, q) => n + q.plates.length, 0);
 }
-const grid = await portraitGrid(); writeFileSync(resolve(out, 'portrait.bin'), grid);
+const grid = await portraitGrid(me.name, set); writeFileSync(resolve(out, 'portrait.bin'), grid);
 await save(await heroStill(name!, 1600, 900), resolve(out, 'hero.webp')); await save(await heroStill(name!, 1200, 630), resolve(out, 'og.jpg'), 84); await save(portraitStill(grid), resolve(out, 'portrait.webp'), 40);
 for (const [slug, f] of pictures) if (f) await sharp(f).resize(152, 96, { fit: 'cover' }).webp({ quality: 74 }).toFile(resolve(out, `thumb-${slug}.webp`));
 writeFileSync(resolve(out, 'stamp.txt'), stamp);

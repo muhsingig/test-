@@ -23,7 +23,7 @@ Everything a visitor reads is in one file: [`src/content/site.ts`](src/content/s
 - **A project becomes a case study** when it has a `study` block. The layout expects six of them.
 - **The technology chart** counts the `stack` lists, so spell each technology the same way every time.
 - **Symbols.** Each project picks one: tide, orbit, leaf, plumb, fan, pot, compass, flag, turbine, moon, ship, quill. They are drawn in `src/solver/symbols.ts`.
-- **Before launch:** set `seo.url` to the real address, replace the `#` social links, and replace the sample projects. The footer says they are samples; change `footer.sample` when they are not.
+- **Before launch:** set `seo.url` to the real address, replace the placeholder email and the `#` social links. The projects are concepts and are labelled that way. For real work, fill in `client`, `year`, `role`, `outcome` and `metrics`, then change `footer.sample`.
 
 The build fails if any sculpture's shadow scores under 0.95 against its target, so a bad shadow cannot ship.
 
@@ -32,9 +32,9 @@ The build fails if any sculpture's shadow scores under 0.95 against its target, 
 | Put this file | And it replaces |
 |---|---|
 | `public/work/<slug>/cover.jpg` | The project's cover, on the case study and in the coloured glass. 1600×1000, bold shapes and light colours work best: the picture is projected as light |
-| `public/portrait.jpg` | The portrait in the pierced screen. A face, evenly lit, plain background, 4:5 |
+| `public/portrait.jpg` | The initial in the pierced screen in About. A face, evenly lit, plain background, 4:5 |
 
-Gallery pictures are `public/art/<slug>/g1.webp`, `g2.webp`, `g3.webp`, 1600×1000. Replace them in place.
+Gallery pictures are `public/art/<slug>/g1.webp` to `g3.webp`, 1600×1000. Each project's `gallery` in `site.ts` lists the ones it uses.
 
 The drawings that ship with the template are made in code by `npm run art`. It takes several minutes and is not part of the build.
 

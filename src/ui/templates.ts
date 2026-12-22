@@ -1,5 +1,5 @@
 /** Every page as a pure function of site.ts. The build prerenders with these; the browser re-renders with the same ones. */
-import { about, archive, contact, footer, hero, me, noon, projects, seo, stack, ui, work } from '../content/site';
+import { about, archive, contact, footer, hero, me, noon, projects, seo, stack, ui, work, type Project } from '../content/site';
 import { cover, featured, kinds, tally, type Study } from './data';
 import { MAX_WORD } from './word';
 
@@ -18,11 +18,16 @@ export const header = (): string => `
   <p class="plate clock" aria-hidden="true"><span data-clock>07:00</span></p>
 </header>`;
 
+/** Client and year for real work, or plainly "concept". */
+const credit = (p: Project) => (p.client ? [p.client, p.year].filter(Boolean).join(', ') : ui.concept(p.kind));
+const shot = (p: Study, g: Study['study']['gallery'][number], wide = false) => `<figure${wide ? ' class="wide"' : ''}><img src="/art/${esc(p.slug)}/${g.file}.webp" alt="${esc(g.caption)}" width="1600" height="1000" loading="lazy" decoding="async"><figcaption>${esc(g.caption)}</figcaption></figure>`;
+const fact = (k: string, v: string | number | undefined) => (v ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>` : '');
+
 const projectCard = (p: Study, i: number) => `
 <article class="piece" id="${esc(p.slug)}" data-piece="${i}" aria-labelledby="t-${esc(p.slug)}">
   <div class="plate card">
     <h3 id="t-${esc(p.slug)}"><a href="/work/${esc(p.slug)}" data-open="${esc(p.slug)}">${esc(p.title)}</a></h3>
-    <p class="meta">${esc(p.client)}, ${p.year}</p>
+    <p class="meta">${esc(credit(p))}</p>
     <p class="sum">${esc(p.summary)}</p>
     <p><a class="btn" href="/work/${esc(p.slug)}" data-open="${esc(p.slug)}" aria-label="${esc(work.open)}: ${esc(p.title)}">${esc(work.open)}</a></p>
   </div>
@@ -44,14 +49,14 @@ export const home = (): string => `
   <section class="work" id="work" data-scene="work" aria-labelledby="h-work">
     <div class="opening"><div class="plate card index">
       <h2 id="h-work">${esc(work.heading)}</h2>
-      <ul>${list(featured, (p) => `<li><img src="/data/thumb-${esc(p.slug)}.webp" alt="" width="152" height="96" loading="lazy" decoding="async"><a href="/work/${esc(p.slug)}" data-open="${esc(p.slug)}">${esc(p.title)}</a><span>${esc(p.client)}, ${p.year}</span><p>${esc(p.summary)}</p></li>`)}</ul>
+      <ul>${list(featured, (p) => `<li><img src="/data/thumb-${esc(p.slug)}.webp" alt="" width="152" height="96" loading="lazy" decoding="async"><a href="/work/${esc(p.slug)}" data-open="${esc(p.slug)}">${esc(p.title)}</a><span>${esc(credit(p))}</span><p>${esc(p.summary)}</p></li>`)}</ul>
     </div></div>
     ${list(featured, projectCard)}
   </section>
 
   <section class="noon" id="services" data-scene="noon" aria-labelledby="h-noon"><div class="hold">
-    <div class="say"><h2 id="h-noon">${esc(noon.heading)}</h2><p class="lead">${esc(noon.manifesto)}</p></div>
-    <div class="offer"><h3>${esc(noon.list)}</h3><dl>${list(noon.services, (s) => `<div><dt>${esc(s.name)}</dt><dd>${esc(s.text)}</dd></div>`)}</dl></div>
+    <div class="say"><h2 id="h-noon">${esc(noon.heading)}</h2><p class="lead">${esc(noon.text)}</p></div>
+    <div class="offer"><dl>${list(noon.services, (s) => `<div><dt>${esc(s.name)}</dt><dd>${esc(s.text)}</dd></div>`)}</dl></div>
   </div></section>
 
   <section class="stack" id="stack" data-scene="stack" aria-labelledby="h-stack"><div class="hold">
@@ -66,20 +71,20 @@ export const home = (): string => `
 
   <section class="about" id="about" data-scene="about" aria-labelledby="h-about"><div class="hold">
     <div class="plate card"><h2 id="h-about">${esc(about.heading)}</h2><p>${esc(about.bio)}</p>
-      <ol>${list(about.timeline, (t, i) => `<li data-year="${i}"><b>${esc(t.year)}</b> ${esc(t.text)}</li>`)}</ol></div>
+      ${about.timeline.length ? `<ol>${list(about.timeline, (t, i) => `<li data-year="${i}"><b>${esc(t.year)}</b> ${esc(t.text)}</li>`)}</ol>` : ''}</div>
     <div class="years" aria-hidden="true">${list(about.timeline, (t, i) => `<span class="plate" data-mark="${i}">${esc(t.year)}</span>`)}</div>
   </div></section>
 
   <section class="archive" id="archive" data-scene="archive" aria-labelledby="h-archive"><div class="hold">
     <div class="plate card head"><h2 id="h-archive">${esc(archive.heading)}</h2><p class="live">${esc(archive.text)}</p>
       <div class="filters" role="group" aria-label="${esc(ui.filter)}"><button type="button" data-kind="" aria-pressed="true">${esc(archive.all)}</button>${list(kinds, (k) => `<button type="button" data-kind="${esc(k)}" aria-pressed="false">${esc(k)}</button>`)}</div></div>
-    <ul class="objects" aria-label="${esc(ui.allProjects)}">${list(projects, (p, i) => `<li data-kind="${esc(p.kind)}"><button type="button" data-object="${i}" aria-pressed="false">${esc(p.title)}</button><div class="info"><p class="meta">${esc(p.client)}, ${p.year}. ${esc(p.kind)}.</p><p>${esc(p.summary)}</p>${p.study ? `<p><a class="txt" href="/work/${esc(p.slug)}" data-open="${esc(p.slug)}">${esc(work.open)}<span class="vh">: ${esc(p.title)}</span></a></p>` : `<p class="meta">${esc(ui.noStudy)}</p>`}</div></li>`)}</ul>
+    <ul class="objects" aria-label="${esc(ui.allProjects)}">${list(projects, (p, i) => `<li data-kind="${esc(p.kind)}"><button type="button" data-object="${i}" aria-pressed="false">${esc(p.title)}</button><div class="info"><p class="meta">${esc(credit(p))}${p.client ? `. ${esc(p.kind)}` : ''}</p><p>${esc(p.summary)}</p>${p.study ? `<p><a class="txt" href="/work/${esc(p.slug)}" data-open="${esc(p.slug)}">${esc(work.open)}<span class="vh">: ${esc(p.title)}</span></a></p>` : `<p class="meta">${esc(ui.noStudy)}</p>`}</div></li>`)}</ul>
     <div class="plate card detail" data-detail aria-live="polite"></div>
     <p class="plate turn"><label for="turn">${esc(ui.turn)}</label><input id="turn" type="range" min="-90" max="90" step="1" value="0"></p>
   </div></section>
 
   <section class="contact" id="contact" data-scene="contact" aria-labelledby="h-contact"><div class="hold">
-    <div class="plate card"><h2 id="h-contact">${esc(contact.phrase.join(' '))}</h2><p>${esc(contact.text)}</p>
+    <div class="plate card"><h2 id="h-contact">${esc(contact.heading)}</h2><p>${esc(contact.text)}</p>
       <p class="mail"><a href="${mail}">${esc(me.email)}</a><button type="button" class="btn small" data-copy="${esc(me.email)}">${esc(ui.copy)}</button></p>
       <p class="meta"><span data-local>${esc(me.city)}</span><br>${esc(me.availability)}</p>
       <ul class="social">${list(me.socials, (s) => `<li><a class="txt" href="${esc(s.href)}">${esc(s.label)}</a></li>`)}</ul></div>
@@ -101,19 +106,19 @@ export const sunControl = (): string => `
 const foot = () => `<footer class="foot"><p>${esc(me.name)}, ${esc(me.role)}. ${esc(me.city)}.</p><p>${esc(footer.sample)}</p></footer>`;
 
 export const study = (p: Study): string => {
-  const s = p.study, i = featured.indexOf(p), next = featured[(i + 1) % featured.length]!;
+  const s = p.study, i = featured.indexOf(p), next = featured[(i + 1) % featured.length]!, [first, ...more] = s.gallery;
   return `
 <main id="main" class="case">
   <img class="cover" src="${cover(p.slug)}" alt="${esc(ui.study.cover(p.title))}" width="1600" height="1000" fetchpriority="high">
   <article>
     <header><h1>${esc(p.title)}</h1><p class="lead">${esc(p.summary)}</p></header>
-    <dl class="facts"><div><dt>${esc(ui.study.client)}</dt><dd>${esc(p.client)}</dd></div><div><dt>${esc(ui.study.year)}</dt><dd>${p.year}, ${esc(s.duration)}</dd></div><div><dt>${esc(ui.study.role)}</dt><dd>${esc(s.role)}</dd></div><div><dt>${esc(ui.study.stack)}</dt><dd>${esc(p.stack.join(', '))}</dd></div></dl>
+    <dl class="facts">${p.client ? fact(ui.study.client, p.client) + fact(ui.study.year, p.year) : fact(ui.study.type, credit(p))}${fact(ui.study.role, s.role)}${fact(ui.study.stack, p.stack.join(', '))}</dl>
     <section class="prose"><h2>${esc(ui.study.problem)}</h2><div><p>${esc(s.problem)}</p></div></section>
-    <figure class="wide"><img src="/art/${esc(p.slug)}/g1.webp" alt="${esc(s.gallery[0])}" width="1600" height="1000" loading="lazy" decoding="async"><figcaption>${esc(s.gallery[0])}</figcaption></figure>
+    ${first ? shot(p, first, true) : ''}
     <section class="prose"><h2>${esc(ui.study.approach)}</h2><div>${list(s.approach, (t) => `<p>${esc(t)}</p>`)}</div></section>
-    <div class="pair">${list([1, 2] as const, (k) => `<figure><img src="/art/${esc(p.slug)}/g${k + 1}.webp" alt="${esc(s.gallery[k])}" width="1600" height="1000" loading="lazy" decoding="async"><figcaption>${esc(s.gallery[k])}</figcaption></figure>`)}</div>
-    <section class="prose"><h2>${esc(ui.study.outcome)}</h2><div><p>${esc(s.outcome)}</p></div></section>
-    <dl class="metrics">${list(s.metrics, (m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`)}</dl>
+    ${more.length > 1 ? `<div class="pair">${list(more, (g) => shot(p, g))}</div>` : list(more, (g) => shot(p, g, true))}
+    ${s.outcome ? `<section class="prose"><h2>${esc(ui.study.outcome)}</h2><div><p>${esc(s.outcome)}</p></div></section>` : ''}
+    ${s.metrics?.length ? `<dl class="metrics">${list(s.metrics, (m) => fact(m.label, m.value))}</dl>` : ''}
   </article>
   <aside class="onward"><div><h2>${esc(ui.study.ask)}</h2><p>${esc(ui.study.write)} <a class="txt" href="${mail}">${esc(me.email)}</a>. ${esc(me.availability)}.</p><p><a class="txt" href="/#work" data-back>${esc(ui.study.back)}</a></p></div>
   <a class="next" href="/work/${esc(next.slug)}" data-open="${esc(next.slug)}"><img src="${cover(next.slug)}" alt="" width="1600" height="1000" loading="lazy" decoding="async"><span>${esc(ui.study.next)}: ${esc(next.title)}</span></a></aside>
@@ -128,7 +133,7 @@ export const pageFor = (path: string): Page | null => {
   const p = path.replace(/\/+$/, '').replace(/\/index\.html$/, '') || '/';
   if (p === '/') return { path: '/', title: `${me.name}, ${me.role} in ${me.city}`, description: seo.description, body: home(), image: '/data/og.jpg' };
   const s = featured.find((q) => p === `/work/${q.slug}`);
-  return s ? { path: `/work/${s.slug}`, title: `${s.title} for ${s.client}. ${me.name}`, description: s.summary, body: study(s), image: cover(s.slug) } : null;
+  return s ? { path: `/work/${s.slug}`, title: `${s.title}${s.client ? ` for ${s.client}` : ''}. ${me.name}`, description: s.summary, body: study(s), image: cover(s.slug) } : null;
 };
 export const head = (p: Page): string => `<title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">

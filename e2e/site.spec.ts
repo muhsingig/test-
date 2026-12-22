@@ -32,8 +32,8 @@ test('open a project from the plaza, go back, land where you were', async ({ pag
 });
 test('every case study opens directly, is complete, and leads to the next', async ({ page }) => {
   for (const [i, p] of featured.entries()) {
-    const r = await page.goto(`/work/${p.slug}`); expect(r!.status()).toBe(200); await expect(page).toHaveTitle(new RegExp(`^${p.title} for `));
-    for (const t of [p.client, p.study!.role, p.study!.problem, p.study!.outcome, ...p.study!.metrics.map((m) => m.value)]) await expect(page.getByText(t, { exact: false }).first()).toBeAttached();
+    const r = await page.goto(`/work/${p.slug}`); expect(r!.status()).toBe(200); await expect(page).toHaveTitle(new RegExp(`^${p.title}`));
+    for (const t of [p.client ?? ui.concept(p.kind), p.study!.role, p.study!.problem, ...p.study!.approach, p.study!.outcome, ...p.study!.gallery.map((g) => g.caption), ...(p.study!.metrics ?? []).map((m) => m.value)].filter((t) => t !== undefined)) await expect(page.getByText(t, { exact: false }).first()).toBeAttached();
     const imgs = page.locator('main img'); for (let k = 0; k < (await imgs.count()); k++) { await imgs.nth(k).scrollIntoViewIfNeeded(); await expect.poll(() => imgs.nth(k).evaluate((e: HTMLImageElement) => e.naturalWidth), { message: `${p.slug} picture ${k}` }).toBeGreaterThan(100); }
     await expect(page.locator('a.next')).toHaveAttribute('href', `/work/${featured[(i + 1) % featured.length]!.slug}`);
   }
@@ -127,7 +127,7 @@ test.describe('without the plaza', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(me.name);
     for (const p of projects) await expect(page.getByText(p.title, { exact: true }).first()).toBeVisible();
     for (const p of featured) await expect(page.locator(`#${p.slug} .btn`)).toBeVisible();
-    await expect(page.locator('#contact').getByRole('link', { name: me.email })).toBeVisible(); await expect(page.locator('#h-contact')).toHaveText(contact.phrase.join(' '));
+    await expect(page.locator('#contact').getByRole('link', { name: me.email })).toBeVisible(); await expect(page.locator('#h-contact')).toHaveText(contact.heading);
   };
   test('no WebGL', async ({ page }) => {
     await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return /webgl/.test(t) ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a); } as never; });
