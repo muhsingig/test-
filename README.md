@@ -40,7 +40,9 @@ The drawings that ship with the template are made in code by `npm run art`. It t
 
 ## Deploy
 
-`dist/` is a plain static site. Put it on any static host.
+The live site is https://muhsin-gnomon.vercel.app. Every push to `main` on GitHub rebuilds it on Vercel.
+
+`dist/` is a plain static site, so any other static host works too.
 
 - Build command `npm run build`, output folder `dist`.
 - Every route has a real HTML file (`work/tidemark.html` and `work/tidemark/index.html`), so no rewrite rules are needed.

@@ -63,7 +63,7 @@ export const me = {
 /** The page title, search result text and the address of the finished site (no slash at the end). */
 export const seo = {
   description: `${me.name} is a freelance ${me.role.toLowerCase()} in ${me.city} who builds interfaces, realtime 3D and the platforms behind them.`,
-  url: 'https://example.com',
+  url: 'https://muhsin-gnomon.vercel.app',
 };
 
 // ─── The day ────────────────────────────────────────────────────────────────

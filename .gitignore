@@ -8,3 +8,4 @@ playwright-report
 .wt
 .vite
 .vercel
+.env*
